@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BrandCraft – AI Branding Platform</title>
+<link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -52,7 +53,6 @@
         </defs>
         <circle cx="26" cy="26" r="24" fill="url(#lg1)" opacity="0.2"/>
         <text x="10" y="33" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#C9758A">BC</text>
-        <!-- sparkles -->
         <circle cx="42" cy="10" r="2" fill="#FDCFB0" opacity="0.9"/>
         <circle cx="10" cy="42" r="1.5" fill="#F8C8D4" opacity="0.8"/>
         <path d="M44,16 L46,18 L44,20 L42,18 Z" fill="#C9758A" opacity="0.7"/>
@@ -70,17 +70,18 @@
     <div id="form-login" class="auth-form active">
       <div class="field">
         <label>Email address</label>
-        <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email">
+        <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email" onkeydown="if(event.key==='Enter')handleLogin()">
       </div>
       <div class="field">
         <label>Password</label>
-        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')handleLogin()">
       </div>
       <div class="remember-row">
         <label><input type="checkbox" id="remember"> Remember me</label>
         <a class="forgot-link" onclick="showForgot()">Forgot password?</a>
       </div>
-      <button class="btn-primary" onclick="handleLogin()">Sign in</button>
+      <button class="btn-primary" id="btn-login" onclick="handleLogin()">Sign in</button>
+      <button type="button" class="btn btn-outline" id="btn-demo-login" style="width:100%;justify-content:center;margin-top:10px;" onclick="handleDemoLogin()">✨ Quick Demo Sign In</button>
       <div class="auth-switch">Don't have an account? <a onclick="switchAuthTab('signup')">Create one</a></div>
     </div>
 
@@ -100,9 +101,9 @@
       </div>
       <div class="field">
         <label>Confirm password</label>
-        <input type="password" id="signup-confirm" placeholder="Repeat password">
+        <input type="password" id="signup-confirm" placeholder="Repeat password" onkeydown="if(event.key==='Enter')handleSignup()">
       </div>
-      <button class="btn-primary" onclick="handleSignup()">Create account</button>
+      <button class="btn-primary" id="btn-signup" onclick="handleSignup()">Create account</button>
       <div class="auth-switch">Already have an account? <a onclick="switchAuthTab('login')">Sign in</a></div>
     </div>
   </div>
@@ -121,30 +122,30 @@
     </div>
     <div class="nav-section">
       <div class="nav-label">Overview</div>
-      <button class="nav-item active" onclick="showPage('dashboard')">
+      <button class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
         Dashboard
       </button>
     </div>
     <div class="nav-section">
       <div class="nav-label">Brand Tools</div>
-      <button class="nav-item" onclick="showPage('names')">
+      <button class="nav-item" data-page="names" onclick="showPage('names')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
         Brand Names
       </button>
-      <button class="nav-item" onclick="showPage('logos')">
+      <button class="nav-item" data-page="logos" onclick="showPage('logos')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></svg>
         Logo Generator
       </button>
-      <button class="nav-item" onclick="showPage('content')">
+      <button class="nav-item" data-page="content" onclick="showPage('content')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
         Content Studio
       </button>
-      <button class="nav-item" onclick="showPage('sentiment')">
+      <button class="nav-item" data-page="sentiment" onclick="showPage('sentiment')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
         Sentiment Radar
       </button>
-      <button class="nav-item" onclick="showPage('assistant')">
+      <button class="nav-item" data-page="assistant" onclick="showPage('assistant')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         AI Assistant
       </button>
@@ -170,8 +171,6 @@
       </div>
     </div>
 
-    
-
     <!-- ── DASHBOARD ─────────────────────────────────────────── -->
     <div id="page-dashboard" class="page active" style="padding-top:8px;">
       <div class="hero-banner">
@@ -186,7 +185,7 @@
         <div class="stat-card">
           <div class="stat-icon">🏷️</div>
           <div class="stat-num" id="stat-names">0</div>
-          <div class="stat-label">Names Generated</div>
+          <div class="stat-label">Saved Brands</div>
           <div class="progress-bar-wrap"><div class="progress-bar" id="pb-names" style="width:0%"></div></div>
         </div>
         <div class="stat-card">
@@ -260,7 +259,7 @@
             <select class="form-control" id="biz-language">
               <option>English</option><option>Hindi</option><option>Telugu</option><option>Tamil</option>
               <option>Kannada</option><option>Malayalam</option><option>Marathi</option><option>Gujarati</option>
-              <option>Punjabi</option><option>Bengali</option><option>Arabic</option><option>French</option>
+              <option>Punjabi</option><option>Bengali</option><option>Urdu</option><option>Arabic</option><option>French</option>
               <option>German</option><option>Spanish</option><option>Portuguese</option><option>Italian</option>
               <option>Japanese</option><option>Korean</option><option>Chinese</option><option>Russian</option>
               <option>Turkish</option><option>Dutch</option>
@@ -347,6 +346,7 @@
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <button class="btn btn-rose" onclick="generateContent('slogans')" id="btn-slogans">✨ Slogans</button>
           <button class="btn btn-outline" onclick="generateContent('stories')" id="btn-stories">📖 Brand Stories</button>
+          <button class="btn btn-outline" onclick="generateContent('products')" id="btn-products">📦 Product Descriptions</button>
           <button class="btn btn-outline" onclick="generateContent('social')" id="btn-social">📱 Social Captions</button>
           <button class="btn btn-outline" onclick="generateContent('ads')" id="btn-ads">📢 Ad Copies</button>
           <button class="btn btn-outline" onclick="generateContent('emails')" id="btn-emails">📧 Email Templates</button>

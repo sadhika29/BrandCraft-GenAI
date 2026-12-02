@@ -497,18 +497,14 @@ def analyze_lexicon_sentiment(text: str) -> SentimentResponse:
             "experience"
         ]
 
-    total = positive_percentage + negative_percentage + neutral_percentage
-
-    if total != 100:
-        neutral_percentage = round(
-            100.0 - positive_percentage - negative_percentage,
-            1
-        )
+    pos_pct = round(positive_percentage, 1)
+    neg_pct = round(negative_percentage, 1)
+    neu_pct = round(max(0.0, 100.0 - pos_pct - neg_pct), 1)
 
     return SentimentResponse(
-        positive_percentage=round(positive_percentage, 1),
-        negative_percentage=round(negative_percentage, 1),
-        neutral_percentage=round(neutral_percentage, 1),
+        positive_percentage=pos_pct,
+        negative_percentage=neg_pct,
+        neutral_percentage=neu_pct,
         keywords=common_keywords,
         emotions=emotion_det
     )

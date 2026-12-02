@@ -1,21 +1,26 @@
 # BrandCraft – Generative AI Powered Branding Automation System
 
-BrandCraft is a production-style branding platform designed to help startups, entrepreneurs, creators, and small businesses create a complete brand identity using AI. The application features a premium Glassmorphism Single Page Application (SPA) frontend and a FastAPI backend with integrated SQLite database persistence.
+BrandCraft is a full-stack AI branding platform designed to help startups, entrepreneurs, creators, and small businesses build a complete brand identity in one place. It combines a Glassmorphism Single Page Application (SPA) frontend with a FastAPI backend, SQLAlchemy database persistence, Pillow/ReportLab asset rendering, and Gemini AI integration with a resilient multilingual fallback engine.
 
 ## Key Features
-1. **User Authentication System**: JWT token verification, password hashing with bcrypt, SMTP email configuration for verification, and forgot password flows.
-2. **Brand Name Generator**: Generates 30 to 50 brand names, tagline recommendations, brand meanings, and matching domain suggestions using **Gemini API**.
-3. **AI Logo Generator**: Creates batches of 8 to 12 logos based on selected styling, colors, and industry blueprints. Uses **Stable Diffusion XL** via Hugging Face and contains a custom procedural fallback logo designer that draws unique vector monogram assets using **Pillow**. Supports PNG, JPEG, and multi-element PDF sheet compilation via **ReportLab**.
-4. **Content Automation Kit**: Instantly automates 50+ slogans, 10 brand stories, 20 product descriptions, 20 social media captions, 10 ad copies, and 10 email templates using **Gemini API**.
-5. **Review Sentiment Tracker**: Runs lexicon-based customer feedback evaluation to produce positive/negative sentiment ratios, dynamic SVG charts, multi-label emotion categorization (Happy, Angry, Excited, Frustrated, Satisfied), and keyword extractions.
-6. **BrandCraft AI Assistant**: A conversational marketing chatbot powered by **Gemini API** that strictly enforces branding-specific discussion filters and suggestions.
+1. **User Authentication & Demo Access**: JWT-based authentication, password hashing, email verification & password-reset endpoints, plus a one-click **Quick Demo Sign In** (`demo@brandcraft.ai` / `Demo@1234`) and auto-activated local/demo registration when SMTP is unconfigured.
+2. **Multilingual Brand Name Generator**: Generates unique brand names, meanings, taglines, and domain suggestions across 20+ languages using **Gemini API**, with an automatic local multilingual fallback engine.
+3. **AI Logo Concept Generator**: Creates batches of vector-inspired procedural emblem logos using **Pillow** (custom color palettes, hex picker, dark/light variants, typography scaling) with PNG, JPEG, and print-ready PDF Identity Sheet exports via **ReportLab**.
+4. **Content Automation Studio**: Generates slogans, brand stories, product descriptions, social media captions, ad copies, and email marketing templates with one-click clipboard copy.
+5. **Sentiment Radar**: Lexicon- and phrase-based customer review analyzer with negation/intensifier handling, SVG circular gauge chart, emotion detection (Happy, Satisfied, Excited, Frustrated, Angry), and keyword extraction.
+6. **BrandCraft AI Assistant**: Domain-scoped branding & marketing chatbot with persistent conversation history and follow-up context support.
 
 ---
 
-## Directory Structure
+## Project Structure
 
-```
-buildwise_genai/
+```text
+BrandCraft-GenAI/
+├── main.py                  # Root ASGI entrypoint (`uvicorn main:app`)
+├── requirements.txt         # Root requirements (`-r backend/requirements.txt`)
+├── render.yaml              # Render one-click Blueprint config
+├── Procfile                 # Process command for PaaS hosts
+├── Dockerfile               # Container build for HF Spaces / Railway / Docker
 ├── backend/
 │   ├── app/
 │   │   ├── api/
@@ -25,68 +30,61 @@ buildwise_genai/
 │   │   │   ├── content_router.py
 │   │   │   ├── sentiment_router.py
 │   │   │   └── assistant_router.py
+│   │   ├── assets/fonts/DejaVuSans.ttf
+│   │   ├── auth.py
 │   │   ├── config.py
 │   │   ├── database.py
-│   │   ├── models.py
-│   │   ├── schemas.py
-│   │   ├── auth.py
+│   │   ├── gemini_client.py
 │   │   ├── mail.py
-│   │   └── main.py
+│   │   ├── main.py
+│   │   ├── models.py
+│   │   └── schemas.py
 │   ├── uploads/
-│   ├── .env
 │   ├── .env.example
 │   └── requirements.txt
 ├── frontend/
 │   ├── index.html
 │   ├── styles.css
 │   └── app.js
-├── venv/
-└── README.md
+└── tests/
+    ├── test_enhancements.py
+    └── test_api_e2e.py
 ```
 
 ---
 
-## Installation and Setup
+## Local Setup & Run
 
-### Prerequisites
-- Python 3.11 or Python 3.12 installed on your system.
-
-### 1. Configure Environment Variables
-Inside the `backend/` folder, a default `.env` file is pre-configured for local testing. To enable live AI services and SMTP mail verification, open `backend/.env` and fill in the values:
-```env
-GEMINI_API_KEY=your_gemini_api_key_here
-HUGGINGFACE_API_KEY=your_huggingface_api_key_here
-
-# SMTP Configuration (Optional - e.g. Mailtrap or Brevo)
-SMTP_HOST=sandbox.smtp.mailtrap.io
-SMTP_PORT=2525
-SMTP_USER=your_smtp_username
-SMTP_PASSWORD=your_smtp_password
-SMTP_FROM=noreply@brandcraft.ai
-```
-*Note: If no API keys are supplied, the system operates in a **graceful fallback mode**, procedurally generating mock data and vector logo shapes so the entire application interface can be fully explored without external connections.*
-
-### 2. Run the Server
-Activate your virtual environment and start the Uvicorn development server:
-
-**Windows PowerShell:**
-```powershell
-.\venv\Scripts\activate
-uvicorn app.main:app --reload
-```
-
-**Linux / macOS Terminal:**
+### 1. Create Virtual Environment & Install Dependencies
 ```bash
-source venv/bin/activate
-uvicorn app.main:app --reload
+python -m venv venv
+# Windows PowerShell:
+.\venv\Scripts\Activate.ps1
+# macOS / Linux:
+# source venv/bin/activate
+
+pip install -r backend/requirements.txt
 ```
 
-### 3. Open the Application
-Navigate to [http://127.0.0.1:8000](http://127.0.0.1:8000) in your web browser.
+### 2. Environment Variables (Optional)
+Copy `backend/.env.example` to `backend/.env` and optionally add your `GEMINI_API_KEY`.
+If no API key is configured, BrandCraft runs in **graceful fallback mode** so every feature works reliably without external credentials.
+
+### 3. Start the Server
+From the repository root:
+```bash
+uvicorn main:app --reload
+```
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
+
+### 4. Run Tests
+```bash
+python -m unittest discover -s tests -v
+```
 
 ---
 
-## Developer Verification Tips
-- **Email Verification Fallback**: When registering a new account, check the terminal logs where uvicorn is running. The email service prints the raw verification HTML containing the activation link. Copy and paste it into your browser to activate the account.
-- **Sentiment Tracker SVG Chart**: The positive feedback ratio dynamically updates the stroke dash offsets of the SVG circular gauge chart on the Sentiment dashboard.
-- **Logo Spec PDF**: The PDF download button utilizes ReportLab to generate print-ready grid tables listing the metadata specs of the generated logo.
+## Deployment
+
+- **Render**: Connect this repository on [Render](https://render.com) — `render.yaml` configures build (`pip install -r backend/requirements.txt`), start (`uvicorn main:app --host 0.0.0.0 --port $PORT`), and `/health` check automatically.
+- **Docker / Hugging Face Spaces / Railway**: Uses the included `Dockerfile` (`uvicorn main:app --host 0.0.0.0 --port ${PORT:-7860}`).

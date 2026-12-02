@@ -8,10 +8,16 @@ UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
 load_dotenv(BASE_DIR / ".env")
 
-DATABASE_URL = os.getenv(
+_raw_db_url = os.getenv(
     "DATABASE_URL",
     f"sqlite:///{BASE_DIR / 'brandcraft.db'}"
-)
+).strip()
+
+# Normalize legacy postgres:// scheme for SQLAlchemy 2.x
+if _raw_db_url.startswith("postgres://"):
+    _raw_db_url = _raw_db_url.replace("postgres://", "postgresql://", 1)
+
+DATABASE_URL = _raw_db_url
 
 SECRET_KEY = os.getenv(
     "SECRET_KEY",
@@ -48,7 +54,8 @@ SMTP_FROM = os.getenv(
     "noreply@brandcraft.ai"
 )
 
-SERVER_HOST = os.getenv(
-    "SERVER_HOST",
-    "http://127.0.0.1:8000"
-)
+SERVER_HOST = (
+    os.getenv("SERVER_HOST")
+    or os.getenv("RENDER_EXTERNAL_URL")
+    or "http://127.0.0.1:8000"
+).rstrip("/")

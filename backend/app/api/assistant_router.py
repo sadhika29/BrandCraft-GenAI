@@ -10,7 +10,7 @@ from app.auth import get_current_user
 from app.models import User, ChatMessageDB
 from app.config import GEMINI_API_KEY, HAS_GEMINI_KEY
 
-import google.generativeai as genai
+from app.gemini_client import genai
 
 
 router = APIRouter(prefix="/api/assistant", tags=["assistant"])
@@ -153,6 +153,21 @@ BRANDING_TERMS = [
     "brand design",
     "brand colors",
     "brand fonts",
+    "name my",
+    "naming",
+    "rebrand",
+    "palette",
+    "pitch",
+    "shop",
+    "store",
+    "cafe",
+    "restaurant",
+    "agency",
+    "ecommerce",
+    "e-commerce",
+    "saas",
+    "b2b",
+    "b2c",
 ]
 
 
@@ -508,8 +523,8 @@ def chat_assistant(
 
         return ChatResponse(message=reply)
 
-    # Greetings / capabilities can always be answered.
-    if is_greeting or is_smalltalk:
+    # Greetings / capabilities / follow-ups in an active chat can always be answered.
+    if is_greeting or is_smalltalk or (len(req.history) > 0 and not clearly_unrelated):
         branding = True
 
     # Unknown questions should NOT be sent outside BrandCraft.
@@ -723,28 +738,22 @@ Do NOT respond with:
 
                     contents = []
 
-                    # Add recent conversation history
+                    # Add recent conversation history with clean role alternation
                     for msg in req.history[-10:]:
-                        role = (
-                            "user"
-                            if msg.sender == "user"
-                            else "model"
-                        )
+                        if not msg.message or not msg.message.strip():
+                            continue
+                        role = "user" if msg.sender == "user" else "model"
+                        if not contents and role != "user":
+                            continue
+                        if contents and contents[-1]["role"] == role:
+                            contents[-1]["parts"].append(msg.message)
+                        else:
+                            contents.append({"role": role, "parts": [msg.message]})
 
-                        contents.append(
-                            {
-                                "role": role,
-                                "parts": [msg.message]
-                            }
-                        )
-
-                    # Current user message
-                    contents.append(
-                        {
-                            "role": "user",
-                            "parts": [user_message]
-                        }
-                    )
+                    if contents and contents[-1]["role"] == "user":
+                        contents[-1]["parts"].append(user_message)
+                    else:
+                        contents.append({"role": "user", "parts": [user_message]})
 
                     response = model.generate_content(
                         contents

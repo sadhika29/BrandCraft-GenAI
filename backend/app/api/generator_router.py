@@ -7,7 +7,7 @@ from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-import google.generativeai as genai
+from app.gemini_client import genai
 
 from app.database import get_db
 from app.models import User, SavedBrand
@@ -596,6 +596,60 @@ LANGUAGE_DATA = {
             "从创意走向成功。",
             "让每个想法发光。"
         ]
+    },
+
+    "turkish": {
+        "prefix": [
+            "Yeni", "Parlak", "Güç", "Yıldız", "Işık",
+            "Ufuk", "Özgün", "Doruk", "Can", "Altın",
+            "Mavi", "Deniz", "Güneş", "İlham", "Vizyon"
+        ],
+        "suffix": [
+            "nova", "yapı", "iz", "yol", "atölye",
+            "merkez", "dünya", "düş", "alan", "kıvılcım",
+            "akım", "güç", "sanat", "yön", "artı"
+        ],
+        "meanings": [
+            "Yaratıcılığı, yeniliği ve güçlü bir marka deneyimini temsil eder.",
+            "Modern müşteriler için tasarlanmış güvenilir ve özgün bir marka kimliği.",
+            "Kalite, enerji ve ileri görüşlülüğü simgeleyen ayırt edici bir isim.",
+            "Hedef kitleyle güçlü bir bağ kurmak için geliştirilen marka konsepti.",
+            "Büyüme, güven ve özgünlük odaklı modern bir marka yaklaşımı."
+        ],
+        "taglines": [
+            "Fikirlerinize hayat verin.",
+            "Geleceği birlikte şekillendirin.",
+            "Markanız, hikayeniz.",
+            "İlham veren yenilik.",
+            "Düşünceden başarıya."
+        ]
+    },
+
+    "dutch": {
+        "prefix": [
+            "Nieuw", "Licht", "Sterk", "Helder", "Puur",
+            "Goud", "Vrij", "Slim", "Blauw", "Klaar",
+            "Bron", "Kracht", "Groei", "Zon", "Kern"
+        ],
+        "suffix": [
+            "werk", "kracht", "huis", "blik", "wereld",
+            "stroom", "ruimte", "punt", "weg", "ster",
+            "idee", "merk", "licht", "golf", "kompas"
+        ],
+        "meanings": [
+            "Een moderne merknaam die innovatie, helderheid en vertrouwen uitstraalt.",
+            "Een onderscheidende merkidentiteit ontworpen voor ambitieuze ondernemers.",
+            "Een creatieve naam die kwaliteit, groei en vooruitgang symboliseert.",
+            "Een sterke merknaam die direct aansluit bij de moderne doelgroep.",
+            "Een eigentijds merkconcept gericht op creativiteit en duurzaamheid."
+        ],
+        "taglines": [
+            "Ideeën die vooruit bewegen.",
+            "Jouw merk, jouw verhaal.",
+            "Innovatie met karakter.",
+            "Bouwen aan een sterkere toekomst.",
+            "Van visie naar identiteit."
+        ]
     }
 }
 
@@ -662,7 +716,13 @@ LANGUAGE_ALIASES = {
     "arabic": "arabic",
 
     "zh": "chinese",
-    "chinese": "chinese"
+    "chinese": "chinese",
+
+    "tr": "turkish",
+    "turkish": "turkish",
+
+    "nl": "dutch",
+    "dutch": "dutch"
 }
 
 
@@ -1090,10 +1150,10 @@ Required JSON structure:
         # If Gemini produced too few names, use fallback
         # ----------------------------------------------------
 
-        if len(unique_brands) < 10:
+        if not unique_brands:
 
             logger.warning(
-                "Gemini returned fewer than 10 usable names. "
+                "Gemini returned no usable names. "
                 "Using multilingual fallback."
             )
 
@@ -1175,6 +1235,7 @@ def get_saved_brands(
         .filter(
             SavedBrand.user_id == current_user.id
         )
+        .order_by(SavedBrand.created_at.desc())
         .all()
     )
 

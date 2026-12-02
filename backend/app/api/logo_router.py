@@ -4,6 +4,7 @@ import uuid
 import logging
 from pathlib import Path
 from typing import List
+from xml.sax.saxutils import escape as xml_escape
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy.orm import Session
@@ -43,7 +44,7 @@ def parse_color_to_rgb(color_str: str):
         "rose gold": (183, 110, 121),
         "grey": (128, 128, 128),
         "gray": (128, 128, 128),
-        "teal": (0, 140, 140),
+        "teal": (0, 128, 128),
         "lavender": (170, 150, 230),
         "violet": (150, 80, 220),
         "indigo": (70, 60, 160),
@@ -60,7 +61,7 @@ def parse_color_to_rgb(color_str: str):
     except Exception:
         pass
 
-    return (201, 117, 138)
+    return (216, 27, 96)
 
 
 def get_theme(color_theme):
@@ -98,6 +99,7 @@ def get_font(size, bold=True):
 
     candidates = [
         base / "DejaVuSans-Bold.ttf" if bold else base / "DejaVuSans.ttf",
+        base / "DejaVuSans.ttf",
         Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
         Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
         Path("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"),
@@ -110,7 +112,10 @@ def get_font(size, bold=True):
             except Exception:
                 pass
 
-    return ImageFont.load_default()
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
 
 
 def draw_centered(draw, xy, text, font, fill):
@@ -119,7 +124,7 @@ def draw_centered(draw, xy, text, font, fill):
     height = bbox[3] - bbox[1]
 
     draw.text(
-        (xy[0] - width / 2, xy[1] - height / 2),
+        (xy[0] - width / 2 - bbox[0], xy[1] - height / 2 - bbox[1]),
         text,
         font=font,
         fill=fill
@@ -448,7 +453,7 @@ def create_logo_bytes(req, seed):
 @router.post("/generate", response_model=List[LogoResponse])
 async def generate_logos(
     req: LogoRequest,
-    count: int = Query(default=30, ge=30, le=50),
+    count: int = Query(default=12, ge=1, le=50),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -529,9 +534,7 @@ def delete_logo(
             detail="Logo not found"
         )
 
-    from app.config import BASE_DIR
-
-    file_path = BASE_DIR.parent / logo.file_path
+    file_path = Path(UPLOADS_DIR) / Path(logo.file_path).name
 
     if file_path.exists():
         try:
@@ -563,15 +566,19 @@ def download_logo(
             detail="Logo asset not found"
         )
 
-    from app.config import BASE_DIR
-
-    file_path = BASE_DIR.parent / logo.file_path
+    file_path = Path(UPLOADS_DIR) / Path(logo.file_path).name
 
     if not file_path.exists():
-        raise HTTPException(
-            status_code=404,
-            detail="Logo file not found on server"
+        os.makedirs(UPLOADS_DIR, exist_ok=True)
+        img = draw_procedural_logo(
+            logo.brand_name,
+            logo.logo_type,
+            logo.style,
+            logo.colors,
+            logo.logo_type,
+            logo.id,
         )
+        img.save(file_path, "PNG", optimize=True)
 
     img_format = img_format.lower()
     safe_name = logo.brand_name.replace(" ", "_")
@@ -645,9 +652,9 @@ def download_logo(
             elements = [
                 Paragraph("BrandCraft Identity Sheet", title_style),
                 Paragraph(
-                    f"<b>Brand:</b> {logo.brand_name} | "
-                    f"<b>Style:</b> {logo.style} | "
-                    f"<b>Type:</b> {logo.logo_type}",
+                    f"<b>Brand:</b> {xml_escape(logo.brand_name)} | "
+                    f"<b>Style:</b> {xml_escape(logo.style)} | "
+                    f"<b>Type:</b> {xml_escape(logo.logo_type)}",
                     meta_style
                 ),
                 Spacer(1, 20),
