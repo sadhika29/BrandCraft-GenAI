@@ -1,6 +1,16 @@
 # BrandCraft – Generative AI Powered Branding Automation System
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-brandcraft--backend--4ujb.onrender.com-d81b60?style=for-the-badge)](https://brandcraft-backend-4ujb.onrender.com)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://brandcraft-backend-4ujb.onrender.com/docs)
+[![Gemini AI](https://img.shields.io/badge/Gemini%20AI-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
+
+> **Live Application:** [https://brandcraft-backend-4ujb.onrender.com](https://brandcraft-backend-4ujb.onrender.com)  
+> **Interactive API Docs (Swagger):** [https://brandcraft-backend-4ujb.onrender.com/docs](https://brandcraft-backend-4ujb.onrender.com/docs)  
+> **1-Click Demo Account:** Click **✨ Quick Demo Sign In** on the login page (`demo@brandcraft.ai` / `Demo@1234`), or create a new account.
+
 BrandCraft is a full-stack AI branding platform designed to help startups, entrepreneurs, creators, and small businesses build a complete brand identity in one place. It combines a Glassmorphism Single Page Application (SPA) frontend with a FastAPI backend, SQLAlchemy database persistence, Pillow/ReportLab asset rendering, and Gemini AI integration with a resilient multilingual fallback engine.
+
+---
 
 ## Key Features
 1. **User Authentication & Demo Access**: JWT-based authentication, password hashing, email verification & password-reset endpoints, plus a one-click **Quick Demo Sign In** (`demo@brandcraft.ai` / `Demo@1234`) and auto-activated local/demo registration when SMTP is unconfigured.
@@ -9,6 +19,16 @@ BrandCraft is a full-stack AI branding platform designed to help startups, entre
 4. **Content Automation Studio**: Generates slogans, brand stories, product descriptions, social media captions, ad copies, and email marketing templates with one-click clipboard copy.
 5. **Sentiment Radar**: Lexicon- and phrase-based customer review analyzer with negation/intensifier handling, SVG circular gauge chart, emotion detection (Happy, Satisfied, Excited, Frustrated, Angry), and keyword extraction.
 6. **BrandCraft AI Assistant**: Domain-scoped branding & marketing chatbot with persistent conversation history and follow-up context support.
+
+---
+
+## Tech Stack
+- **Backend:** Python, FastAPI, Uvicorn, SQLAlchemy, Pydantic, Python-JOSE (JWT), `httpx`
+- **AI Engine:** Google Gemini API (`gemini-2.5-flash-lite` / `gemini-2.5-flash` / `gemini-2.0-flash`) with automatic offline/fallback generators
+- **Asset Generation & Exports:** Pillow (PNG/JPEG emblem rendering), ReportLab (PDF brand identity sheets)
+- **Frontend:** Vanilla HTML5, CSS3 (Glassmorphism + Light/Dark themes), ES6+ JavaScript SPA
+- **Database:** SQLite (SQLAlchemy ORM) with ephemeral-disk self-healing for generated logo assets
+- **Testing & Deployment:** `unittest` + FastAPI `TestClient`, Render (`render.yaml`), Docker (`Dockerfile`)
 
 ---
 
